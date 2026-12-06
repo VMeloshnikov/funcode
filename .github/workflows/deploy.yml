@@ -1,29 +1,37 @@
-name: Deploy to Reg.ru
+name: Deploy to Reg.ru (funcode.tech)
 
 on:
   push:
     branches:
-      - main    # Если на Шаге 1 вы увидели "master", замените main на master
-      - master  # На всякий случай указываем оба варианта
-  workflow_dispatch: # Эта строка добавляет кнопку для ручного запуска
+      - main
+      - master
+  workflow_dispatch: # Кнопка для ручного запуска
 
 jobs:
-  web-deploy:
+  deploy:
     name: Deploy
     runs-on: ubuntu-latest
     steps:
-    - name: Get latest code
-      uses: actions/checkout@v4
-      with:
-        ref: ${{ github.ref_name }} # ГЛАВНОЕ ИСПРАВЛЕНИЕ: брать текущую ветку, а не потерянный хэш
-        fetch-depth: 0              # Скачиваем полную историю, чтобы избежать ошибок Git
+    - name: Download repository as ZIP
+      run: |
+        BRANCH=${{ github.ref_name }}
+        echo "Скачиваем ветку: $BRANCH"
+        curl -L -o repo.zip "https://github.com/VMeloshnikov/funcode/archive/refs/heads/$BRANCH.zip"
+        
+    - name: Extract ZIP and prepare files
+      run: |
+        unzip repo.zip
+        mv funcode-*/. .
+        rm -rf funcode-* repo.zip
+        echo "Файлы готовы к отправке:"
+        ls -la
 
-    - name: Sync files
+    - name: Sync files to Reg.ru
       uses: SamKirkland/FTP-Deploy-Action@v4.3.4
       with:
         server: ${{ secrets.FTP_HOST }}
         username: ${{ secrets.FTP_USERNAME }}
         password: ${{ secrets.FTP_PASSWORD }}
         port: ${{ secrets.FTP_PORT }}
-        local-dir: ./ 
-        server-dir: /www/funcode.tech/ # ВАЖНО: замените на реальный путь из файлового менеджера Reg.ru!
+        local-dir: ./
+        server-dir: /www/funcode.tech/
