@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main # Если ваша основная ветка называется master, замените main на master
+  workflow_dispatch:    
 
 jobs:
   web-deploy:
