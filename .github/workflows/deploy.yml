@@ -33,5 +33,5 @@ jobs:
         password: ${{ secrets.FTP_PASSWORD }}
         port: ${{ secrets.FTP_PORT }}
         local-dir: ./funcode-main/
-        server-dir: /www/funcode.tech/
+        server-dir: ./
         dangerous-clean-slate: true
