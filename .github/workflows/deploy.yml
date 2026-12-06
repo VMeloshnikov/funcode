@@ -1,0 +1,24 @@
+name: Deploy to Reg.ru
+
+on:
+  push:
+    branches:
+      - main # Если ваша основная ветка называется master, замените main на master
+
+jobs:
+  web-deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    steps:
+    - name: Get latest code
+      uses: actions/checkout@v4
+
+    - name: Sync files
+      uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+      with:
+        server: ${{ secrets.FTP_HOST }}
+        username: ${{ secrets.FTP_USERNAME }}
+        password: ${{ secrets.FTP_PASSWORD }}
+        port: ${{ secrets.FTP_PORT }}
+        local-dir: ./ # Отправлять файлы из корня вашего репозитория
+        server-dir: /www/funcode.tech/ # ВАЖНО: ЗАМЕНИТЕ на точный путь из файлового менеджера Reg.ru!
