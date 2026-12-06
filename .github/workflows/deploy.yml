@@ -21,8 +21,6 @@ jobs:
     - name: Extract ZIP and prepare files
       run: |
         unzip repo.zip
-        # Переименовываем ваш HTML-файл в index.html
-        # Если файл называется по-другому, измените строку ниже
         mv "funcode-main/funcode (4).html" "funcode-main/index.html"
         echo "Файлы готовы к отправке:"
         ls -la funcode-main/
@@ -36,3 +34,4 @@ jobs:
         port: ${{ secrets.FTP_PORT }}
         local-dir: ./funcode-main/
         server-dir: /www/funcode.tech/
+        dangerous-clean-slate: true
