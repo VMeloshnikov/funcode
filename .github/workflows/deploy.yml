@@ -3,8 +3,9 @@ name: Deploy to Reg.ru
 on:
   push:
     branches:
-      - main # Если ваша основная ветка называется master, замените main на master
-  workflow_dispatch:    
+      - main    # Если на Шаге 1 вы увидели "master", замените main на master
+      - master  # На всякий случай указываем оба варианта
+  workflow_dispatch: # Эта строка добавляет кнопку для ручного запуска
 
 jobs:
   web-deploy:
@@ -13,6 +14,9 @@ jobs:
     steps:
     - name: Get latest code
       uses: actions/checkout@v4
+      with:
+        ref: ${{ github.ref_name }} # ГЛАВНОЕ ИСПРАВЛЕНИЕ: брать текущую ветку, а не потерянный хэш
+        fetch-depth: 0              # Скачиваем полную историю, чтобы избежать ошибок Git
 
     - name: Sync files
       uses: SamKirkland/FTP-Deploy-Action@v4.3.4
@@ -21,5 +25,5 @@ jobs:
         username: ${{ secrets.FTP_USERNAME }}
         password: ${{ secrets.FTP_PASSWORD }}
         port: ${{ secrets.FTP_PORT }}
-        local-dir: ./ # Отправлять файлы из корня вашего репозитория
-        server-dir: /www/funcode.tech/ # ВАЖНО: ЗАМЕНИТЕ на точный путь из файлового менеджера Reg.ru!
+        local-dir: ./ 
+        server-dir: /www/funcode.tech/ # ВАЖНО: замените на реальный путь из файлового менеджера Reg.ru!
